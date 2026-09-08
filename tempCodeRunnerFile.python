@@ -1,0 +1,40 @@
+import numpy as np
+from tensorflow.keras.models import load_model
+from PIL import Image
+
+# ---------------- CONFIG ----------------
+MODEL_PATH = "model/trained_models/aptos_dr_model.keras"   # <-- apna model path yaha daal
+IMG_SIZE = (224, 224)     # <-- agar tera model different size pe trained hai to change kar
+
+# ---------------- LOAD MODEL ----------------
+model = load_model(MODEL_PATH)
+print("✅ Model Loaded Successfully")
+
+# ---------------- PREPROCESS FUNCTION ----------------
+def preprocess_image(image_path):
+    img = Image.open(image_path).convert("RGB")
+    img = img.resize(IMG_SIZE)
+
+    img_array = np.array(img) / 255.0   # normalization
+    img_array = np.expand_dims(img_array, axis=0)  # shape (1, H, W, 3)
+
+    return img_array
+
+# ---------------- PREDICT FUNCTION ----------------
+def predict(image_path):
+    img = preprocess_image(image_path)
+    prediction = model.predict(img)
+
+    predicted_class = np.argmax(prediction)
+    confidence = np.max(prediction)
+
+    return predicted_class, confidence
+
+# ---------------- MAIN ----------------
+if __name__ == "__main__":
+    image_path = input("Enter image path: ")
+
+    pred_class, conf = predict(image_path)
+
+    print(f"\n🧠 Prediction: Stage {pred_class}")
+    print(f"📊 Confidence: {conf:.2f}")

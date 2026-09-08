@@ -104,7 +104,7 @@ class DrowsinessApp:
 
     def start_detection(self):
         if not self.running:
-            self.cap = cv2.VideoCapture(1)
+            self.cap = cv2.VideoCapture(0)
             self.running = True
             threading.Thread(target=self.detect_drowsiness).start()
 
